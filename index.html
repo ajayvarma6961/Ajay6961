@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Visualizer — Data Structures & Algorithms</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-bracket">{</span>
+        <span class="logo-text">DSA</span>
+        <span class="logo-bracket">}</span>
+        <span class="logo-sub">Visualizer</span>
+      </div>
+      <nav class="tab-nav" id="mainNav">
+        <button class="tab-btn active" data-tab="structures">Data Structures</button>
+        <button class="tab-btn" data-tab="sorting">Sorting</button>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DATA STRUCTURES TAB -->
+    <section class="tab-panel active" id="tab-structures">
+      <div class="structure-nav">
+        <button class="struct-btn active" data-struct="array">Array</button>
+        <button class="struct-btn" data-struct="stack">Stack</button>
+        <button class="struct-btn" data-struct="queue">Queue</button>
+        <button class="struct-btn" data-struct="linkedlist">Linked List</button>
+      </div>
+
+      <div class="complexity-bar">
+        <div class="complexity-item"><span class="c-label">Access</span><span class="c-val" id="cAccess">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Search</span><span class="c-val" id="cSearch">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Insert</span><span class="c-val" id="cInsert">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Delete</span><span class="c-val" id="cDelete">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Space</span><span class="c-val" id="cSpace">O(n)</span></div>
+      </div>
+
+      <div class="viz-card" id="structureCanvas">
+        <div class="struct-visual" id="structureVisual"></div>
+        <div class="operation-log" id="operationLog">
+          <span class="log-placeholder">Operations will appear here…</span>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="input-group">
+          <input type="number" id="structInput" class="ctrl-input" placeholder="Value (e.g. 42)" min="-99" max="999" />
+          <button class="ctrl-btn primary" id="btnPush">Push / Insert</button>
+          <button class="ctrl-btn danger"  id="btnPop">Pop / Remove</button>
+          <button class="ctrl-btn accent"  id="btnPeek">Peek / Front</button>
+          <button class="ctrl-btn ghost"   id="btnRandom">⚡ Random</button>
+          <button class="ctrl-btn ghost"   id="btnClearStruct">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SORTING TAB -->
+    <section class="tab-panel" id="tab-sorting">
+      <div class="structure-nav">
+        <button class="struct-btn active" data-algo="bubble">Bubble Sort</button>
+        <button class="struct-btn" data-algo="merge">Merge Sort</button>
+        <button class="struct-btn" data-algo="quick">Quick Sort</button>
+      </div>
+
+      <div class="complexity-bar">
+        <div class="complexity-item"><span class="c-label">Best</span><span class="c-val" id="sBest">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Average</span><span class="c-val" id="sAvg">O(n²)</span></div>
+        <div class="complexity-item"><span class="c-label">Worst</span><span class="c-val" id="sWorst">O(n²)</span></div>
+        <div class="complexity-item"><span class="c-label">Space</span><span class="c-val" id="sSpace">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Stable</span><span class="c-val" id="sStable">Yes</span></div>
+      </div>
+
+      <div class="viz-card sort-card">
+        <div class="sort-bar-wrap" id="sortCanvas"></div>
+        <div class="step-counter" id="stepCounter">Steps: 0 &nbsp;|&nbsp; Comparisons: 0 &nbsp;|&nbsp; Swaps: 0</div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="input-group">
+          <label class="ctrl-label">Size
+            <input type="range" id="sizeSlider" min="5" max="60" value="20" class="slider" />
+            <span id="sizeVal">20</span>
+          </label>
+          <label class="ctrl-label">Speed
+            <input type="range" id="speedSlider" min="1" max="10" value="5" class="slider" />
+            <span id="speedVal">5</span>
+          </label>
+          <button class="ctrl-btn primary" id="btnSortStart">▶ Start</button>
+          <button class="ctrl-btn accent"  id="btnSortPause">⏸ Pause</button>
+          <button class="ctrl-btn ghost"   id="btnSortReset">↺ Reset</button>
+          <button class="ctrl-btn ghost"   id="btnSortRandom">⚡ New</button>
+        </div>
+        <div class="input-group" style="margin-top:10px">
+          <input type="text" id="sortCustomInput" class="ctrl-input wide" placeholder="Custom values, comma-separated: 5,3,8,1,9" />
+          <button class="ctrl-btn ghost" id="btnSortCustom">Apply</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

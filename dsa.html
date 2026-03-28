@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Visualizer — Data Structures & Algorithms</title>
+  <style>
+/* ============================================================
+   DSA Visualizer — style.css
+   Theme: Dark-first, neon-accent terminal aesthetic
+   ============================================================ */
+
+/* ---------- CSS Variables ---------- */
+:root {
+  --bg:        #0d0f14;
+  --bg2:       #13161e;
+  --bg3:       #1a1f2e;
+  --border:    #252b3b;
+  --text:      #e2e8f0;
+  --text2:     #8892a4;
+  --accent:    #00f5d4;
+  --accent2:   #7b61ff;
+  --danger:    #ff4d6d;
+  --warn:      #ffd166;
+  --success:   #06d6a0;
+  --bar-def:   #3a4a6b;
+  --bar-cmp:   #7b61ff;
+  --bar-swap:  #ff4d6d;
+  --bar-done:  #00f5d4;
+  --bar-pivot: #ffd166;
+
+  --radius:    10px;
+  --shadow:    0 4px 32px rgba(0,0,0,.45);
+  --transition: .22s cubic-bezier(.4,0,.2,1);
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Syne', sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:        #f0f4fa;
+  --bg2:       #ffffff;
+  --bg3:       #e4ecf7;
+  --border:    #c9d6e8;
+  --text:      #1a2035;
+  --text2:     #5a6577;
+  --bar-def:   #aabcdc;
+  --shadow:    0 4px 24px rgba(0,0,0,.12);
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-mono);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+
+/* ---------- Header ---------- */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.header-inner {
+  max-width: 1280px; margin: 0 auto;
+  padding: 0 20px;
+  height: 60px;
+  display: flex; align-items: center; gap: 20px;
+}
+
+/* Logo */
+.logo { display: flex; align-items: center; gap: 4px; user-select: none; flex-shrink: 0; }
+.logo-bracket { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); font-weight: 800; }
+.logo-text { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; letter-spacing: .04em; color: var(--text); }
+.logo-sub { font-size: .72rem; color: var(--text2); letter-spacing: .12em; text-transform: uppercase; padding-left: 6px; }
+
+/* Tab nav */
+.tab-nav { display: flex; gap: 4px; flex: 1; justify-content: center; }
+.tab-btn {
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 600;
+  padding: 6px 18px; border-radius: 6px; border: 1px solid transparent;
+  background: transparent; color: var(--text2); cursor: pointer;
+  transition: all var(--transition); letter-spacing: .05em;
+}
+.tab-btn:hover { color: var(--text); background: var(--bg3); }
+.tab-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* Theme toggle */
+.theme-toggle {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); flex-shrink: 0;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Main Layout ---------- */
+.main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* ---------- Tab Panels ---------- */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Structure / Algo Nav ---------- */
+.structure-nav {
+  display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.struct-btn {
+  font-family: var(--font-mono); font-size: .78rem; font-weight: 600;
+  padding: 8px 20px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg2);
+  color: var(--text2); cursor: pointer; transition: all var(--transition);
+  letter-spacing: .05em;
+}
+.struct-btn:hover { color: var(--accent); border-color: var(--accent); }
+.struct-btn.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+/* ---------- Complexity Bar ---------- */
+.complexity-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.complexity-item { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 80px; flex: 1; }
+.c-label { font-size: .68rem; color: var(--text2); text-transform: uppercase; letter-spacing: .1em; }
+.c-val { font-size: .85rem; font-weight: 700; color: var(--accent); font-family: var(--font-mono); }
+
+/* ---------- Viz Card ---------- */
+.viz-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  min-height: 260px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 16px;
+  position: relative; overflow: hidden;
+}
+/* subtle grid background */
+.viz-card::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: .18;
+}
+
+/* ---------- Structure Visual Area ---------- */
+.struct-visual {
+  display: flex; align-items: flex-end; justify-content: flex-start;
+  gap: 8px; flex-wrap: wrap; min-height: 160px;
+  padding: 12px 0; position: relative; z-index: 1;
+}
+
+/* Array / Stack / Queue node */
+.ds-node {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  animation: nodeIn .3s cubic-bezier(.175,.885,.32,1.275);
+  position: relative;
+}
+@keyframes nodeIn {
+  from { opacity: 0; transform: scale(0) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes nodeOut {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0) translateY(-20px); }
+}
+.node-box {
+  width: 52px; height: 52px;
+  background: var(--bg3); border: 2px solid var(--border);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: .9rem; font-weight: 700; color: var(--text);
+  transition: all .25s;
+  position: relative; z-index: 1;
+}
+.node-box.highlight { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 18px var(--accent); background: rgba(0,245,212,.08); }
+.node-box.highlight-2 { border-color: var(--warn); color: var(--warn); box-shadow: 0 0 18px var(--warn); }
+.node-box.highlight-danger { border-color: var(--danger); color: var(--danger); box-shadow: 0 0 18px var(--danger); }
+.node-index { font-size: .62rem; color: var(--text2); font-family: var(--font-mono); }
+
+/* Stack pointer */
+.stack-top-label {
+  font-size: .65rem; color: var(--accent); letter-spacing: .08em;
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Linked list arrow */
+.ll-arrow {
+  display: flex; align-items: center; margin-bottom: 16px; color: var(--accent2);
+  font-size: 1.3rem; user-select: none; animation: nodeIn .3s ease;
+}
+.ll-null {
+  font-size: .75rem; color: var(--text2); font-family: var(--font-mono);
+  margin-bottom: 16px; animation: nodeIn .3s ease;
+}
+.ll-node-wrap { display: flex; align-items: center; gap: 0; animation: nodeIn .3s ease; }
+.ll-box {
+  border: 2px solid var(--border); border-radius: 8px; overflow: hidden;
+  display: flex; background: var(--bg3); transition: all .25s;
+}
+.ll-val {
+  width: 44px; height: 52px; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .9rem; border-right: 2px solid var(--border);
+}
+.ll-ptr {
+  width: 28px; height: 52px; display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; color: var(--accent2);
+}
+.ll-box.highlight { border-color: var(--accent); box-shadow: 0 0 16px var(--accent); }
+
+/* Queue front/rear labels */
+.q-label {
+  font-size: .62rem; color: var(--warn);
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* ---------- Operation Log ---------- */
+.operation-log {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 16px; min-height: 52px; font-size: .78rem; color: var(--text2);
+  font-family: var(--font-mono); display: flex; align-items: center; z-index: 1;
+}
+.log-placeholder { opacity: .5; font-style: italic; }
+.log-entry { color: var(--text); line-height: 1.6; }
+.log-entry .log-op { color: var(--accent); font-weight: 700; }
+.log-entry .log-val { color: var(--warn); }
+.log-entry .log-err { color: var(--danger); }
+
+/* ---------- Controls ---------- */
+.controls-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; }
+.input-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ctrl-input {
+  font-family: var(--font-mono); font-size: .82rem;
+  padding: 8px 14px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--bg3);
+  color: var(--text); outline: none; width: 160px;
+  transition: border-color var(--transition);
+}
+.ctrl-input:focus { border-color: var(--accent); }
+.ctrl-input.wide { width: 320px; }
+.ctrl-btn {
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 600;
+  padding: 8px 16px; border-radius: 7px; border: 1px solid transparent;
+  cursor: pointer; transition: all var(--transition); white-space: nowrap;
+  letter-spacing: .03em;
+}
+.ctrl-btn.primary { background: var(--accent); color: #000; }
+.ctrl-btn.primary:hover { filter: brightness(1.15); }
+.ctrl-btn.danger  { background: var(--danger); color: #fff; }
+.ctrl-btn.danger:hover { filter: brightness(1.15); }
+.ctrl-btn.accent  { background: var(--accent2); color: #fff; }
+.ctrl-btn.accent:hover { filter: brightness(1.15); }
+.ctrl-btn.ghost   { background: var(--bg3); color: var(--text2); border-color: var(--border); }
+.ctrl-btn.ghost:hover { color: var(--text); border-color: var(--accent2); }
+.ctrl-btn:disabled { opacity: .4; cursor: not-allowed; filter: none !important; }
+
+.ctrl-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .78rem; color: var(--text2); white-space: nowrap;
+}
+.slider { width: 100px; accent-color: var(--accent); cursor: pointer; }
+
+/* ---------- Sorting ---------- */
+.sort-card { min-height: 320px; }
+.sort-bar-wrap {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 2px; height: 260px; padding: 0 4px; position: relative; z-index: 1;
+  overflow: hidden;
+}
+.sort-bar {
+  flex: 1; max-width: 40px; border-radius: 4px 4px 0 0;
+  background: var(--bar-def); transition: height .12s ease, background .12s ease;
+  position: relative; min-width: 3px;
+}
+.sort-bar.comparing { background: var(--bar-cmp); box-shadow: 0 0 10px var(--bar-cmp); }
+.sort-bar.swapping  { background: var(--bar-swap); box-shadow: 0 0 10px var(--bar-swap); }
+.sort-bar.sorted    { background: var(--bar-done); }
+.sort-bar.pivot     { background: var(--bar-pivot); box-shadow: 0 0 10px var(--bar-pivot); }
+
+.sort-bar .bar-val {
+  position: absolute; bottom: calc(100% + 3px); left: 50%;
+  transform: translateX(-50%);
+  font-size: .55rem; color: var(--text2); white-space: nowrap;
+  pointer-events: none;
+}
+
+.step-counter {
+  font-size: .75rem; color: var(--text2); text-align: center;
+  font-family: var(--font-mono); z-index: 1;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .header-inner { gap: 10px; }
+  .logo-sub { display: none; }
+  .tab-btn { padding: 5px 10px; font-size: .72rem; }
+  .ctrl-input.wide { width: 100%; }
+  .input-group { gap: 6px; }
+  .ctrl-btn { padding: 7px 10px; font-size: .74rem; }
+  .node-box { width: 42px; height: 42px; font-size: .78rem; }
+}
+
+</style>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-bracket">{</span>
+        <span class="logo-text">DSA</span>
+        <span class="logo-bracket">}</span>
+        <span class="logo-sub">Visualizer</span>
+      </div>
+      <nav class="tab-nav" id="mainNav">
+        <button class="tab-btn active" data-tab="structures">Data Structures</button>
+        <button class="tab-btn" data-tab="sorting">Sorting</button>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DATA STRUCTURES TAB -->
+    <section class="tab-panel active" id="tab-structures">
+      <div class="structure-nav">
+        <button class="struct-btn active" data-struct="array">Array</button>
+        <button class="struct-btn" data-struct="stack">Stack</button>
+        <button class="struct-btn" data-struct="queue">Queue</button>
+        <button class="struct-btn" data-struct="linkedlist">Linked List</button>
+      </div>
+
+      <div class="complexity-bar">
+        <div class="complexity-item"><span class="c-label">Access</span><span class="c-val" id="cAccess">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Search</span><span class="c-val" id="cSearch">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Insert</span><span class="c-val" id="cInsert">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Delete</span><span class="c-val" id="cDelete">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Space</span><span class="c-val" id="cSpace">O(n)</span></div>
+      </div>
+
+      <div class="viz-card" id="structureCanvas">
+        <div class="struct-visual" id="structureVisual"></div>
+        <div class="operation-log" id="operationLog">
+          <span class="log-placeholder">Operations will appear here…</span>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="input-group">
+          <input type="number" id="structInput" class="ctrl-input" placeholder="Value (e.g. 42)" min="-99" max="999" />
+          <button class="ctrl-btn primary" id="btnPush">Push / Insert</button>
+          <button class="ctrl-btn danger"  id="btnPop">Pop / Remove</button>
+          <button class="ctrl-btn accent"  id="btnPeek">Peek / Front</button>
+          <button class="ctrl-btn ghost"   id="btnRandom">⚡ Random</button>
+          <button class="ctrl-btn ghost"   id="btnClearStruct">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SORTING TAB -->
+    <section class="tab-panel" id="tab-sorting">
+      <div class="structure-nav">
+        <button class="struct-btn active" data-algo="bubble">Bubble Sort</button>
+        <button class="struct-btn" data-algo="merge">Merge Sort</button>
+        <button class="struct-btn" data-algo="quick">Quick Sort</button>
+      </div>
+
+      <div class="complexity-bar">
+        <div class="complexity-item"><span class="c-label">Best</span><span class="c-val" id="sBest">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Average</span><span class="c-val" id="sAvg">O(n²)</span></div>
+        <div class="complexity-item"><span class="c-label">Worst</span><span class="c-val" id="sWorst">O(n²)</span></div>
+        <div class="complexity-item"><span class="c-label">Space</span><span class="c-val" id="sSpace">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Stable</span><span class="c-val" id="sStable">Yes</span></div>
+      </div>
+
+      <div class="viz-card sort-card">
+        <div class="sort-bar-wrap" id="sortCanvas"></div>
+        <div class="step-counter" id="stepCounter">Steps: 0 &nbsp;|&nbsp; Comparisons: 0 &nbsp;|&nbsp; Swaps: 0</div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="input-group">
+          <label class="ctrl-label">Size
+            <input type="range" id="sizeSlider" min="5" max="60" value="20" class="slider" />
+            <span id="sizeVal">20</span>
+          </label>
+          <label class="ctrl-label">Speed
+            <input type="range" id="speedSlider" min="1" max="10" value="5" class="slider" />
+            <span id="speedVal">5</span>
+          </label>
+          <button class="ctrl-btn primary" id="btnSortStart">▶ Start</button>
+          <button class="ctrl-btn accent"  id="btnSortPause">⏸ Pause</button>
+          <button class="ctrl-btn ghost"   id="btnSortReset">↺ Reset</button>
+          <button class="ctrl-btn ghost"   id="btnSortRandom">⚡ New</button>
+        </div>
+        <div class="input-group" style="margin-top:10px">
+          <input type="text" id="sortCustomInput" class="ctrl-input wide" placeholder="Custom values, comma-separated: 5,3,8,1,9" />
+          <button class="ctrl-btn ghost" id="btnSortCustom">Apply</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+/**
+ * DSA Visualizer — app.js
+ * Modular, well-commented vanilla JS
+ */
+
+/* ================================================================
+   1. UTILITIES
+   ================================================================ */
+
+/** Delay helper used by animation steps */
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+/** Clamp a value between min and max */
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+/** Generate a random integer in [lo, hi] */
+const randInt = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1)) + lo;
+
+/** Show the operation log entry */
+function setLog(html) {
+  const log = document.getElementById('operationLog');
+  log.innerHTML = `<span class="log-entry">${html}</span>`;
+}
+
+
+/* ================================================================
+   2. THEME TOGGLE
+   ================================================================ */
+(function initTheme() {
+  const btn = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  btn.addEventListener('click', () => {
+    const isDark = root.dataset.theme === 'dark';
+    root.dataset.theme = isDark ? 'light' : 'dark';
+    btn.textContent = isDark ? '☾' : '☀';
+  });
+})();
+
+
+/* ================================================================
+   3. TAB NAVIGATION
+   ================================================================ */
+(function initTabs() {
+  document.getElementById('mainNav').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+  });
+})();
+
+
+/* ================================================================
+   4. DATA STRUCTURES MODULE
+   ================================================================ */
+const DS = (() => {
+  /* ---- State ---- */
+  let currentStruct = 'array';
+  let data = [];          // generic data array
+  let headIndex = 0;      // queue front pointer index (for queue display)
+
+  /* ---- Complexity tables ---- */
+  const COMPLEXITY = {
+    array:      { access: 'O(1)', search: 'O(n)', insert: 'O(1)*', delete: 'O(n)', space: 'O(n)' },
+    stack:      { access: 'O(n)', search: 'O(n)', insert: 'O(1)',  delete: 'O(1)', space: 'O(n)' },
+    queue:      { access: 'O(n)', search: 'O(n)', insert: 'O(1)',  delete: 'O(1)', space: 'O(n)' },
+    linkedlist: { access: 'O(n)', search: 'O(n)', insert: 'O(1)',  delete: 'O(n)', space: 'O(n)' },
+  };
+
+  /* ---- Update complexity bar ---- */
+  function updateComplexity(type) {
+    const c = COMPLEXITY[type];
+    document.getElementById('cAccess').textContent = c.access;
+    document.getElementById('cSearch').textContent = c.search;
+    document.getElementById('cInsert').textContent = c.insert;
+    document.getElementById('cDelete').textContent = c.delete;
+    document.getElementById('cSpace').textContent  = c.space;
+  }
+
+  /* ---- Render ---- */
+  function render(highlightIndex = -1, highlightType = 'highlight') {
+    const visual = document.getElementById('structureVisual');
+    visual.innerHTML = '';
+
+    if (currentStruct === 'linkedlist') {
+      renderLinkedList(visual, highlightIndex);
+    } else if (currentStruct === 'stack') {
+      renderStack(visual, highlightIndex, highlightType);
+    } else if (currentStruct === 'queue') {
+      renderQueue(visual, highlightIndex, highlightType);
+    } else {
+      renderArray(visual, highlightIndex, highlightType);
+    }
+  }
+
+  /* ---- Array ---- */
+  function renderArray(container, hl, hlType) {
+    data.forEach((val, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'ds-node';
+      wrap.innerHTML = `
+        <div class="node-box ${i === hl ? hlType : ''}">${val}</div>
+        <div class="node-index">${i}</div>`;
+      container.appendChild(wrap);
+    });
+  }
+
+  /* ---- Stack (top at end of array) ---- */
+  function renderStack(container, hl, hlType) {
+    container.style.flexDirection = 'row';
+    container.style.alignItems = 'flex-end';
+
+    [...data].forEach((val, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'ds-node';
+      const isTop = i === data.length - 1;
+      wrap.innerHTML = `
+        ${isTop ? '<span class="stack-top-label">TOP ▼</span>' : ''}
+        <div class="node-box ${i === hl ? hlType : ''}">${val}</div>
+        <div class="node-index">${i}</div>`;
+      container.appendChild(wrap);
+    });
+  }
+
+  /* ---- Queue ---- */
+  function renderQueue(container, hl, hlType) {
+    if (data.length === 0) return;
+    data.forEach((val, i) => {
+      const isFirst = i === 0;
+      const isLast  = i === data.length - 1;
+      const wrap = document.createElement('div');
+      wrap.className = 'ds-node';
+      wrap.style.position = 'relative';
+      wrap.innerHTML = `
+        <div class="node-box ${i === hl ? hlType : ''}">${val}</div>
+        <div class="node-index">${i}</div>
+        ${isFirst ? '<span class="q-label">FRONT</span>' : ''}
+        ${isLast && data.length > 1 ? '<span class="q-label" style="color:var(--accent)">REAR</span>' : ''}`;
+      container.appendChild(wrap);
+    });
+  }
+
+  /* ---- Linked List ---- */
+  function renderLinkedList(container, hl) {
+    container.style.flexWrap = 'wrap';
+    container.style.alignItems = 'center';
+
+    if (data.length === 0) {
+      const nullLabel = document.createElement('div');
+      nullLabel.className = 'll-null';
+      nullLabel.textContent = 'HEAD → NULL';
+      container.appendChild(nullLabel);
+      return;
+    }
+
+    // HEAD label
+    const head = document.createElement('div');
+    head.className = 'll-null';
+    head.style.marginBottom = '0';
+    head.textContent = 'HEAD';
+    container.appendChild(head);
+
+    const arr = document.createElement('div');
+    arr.className = 'll-arrow';
+    arr.textContent = '→';
+    container.appendChild(arr);
+
+    data.forEach((val, i) => {
+      const nodeWrap = document.createElement('div');
+      nodeWrap.className = 'll-node-wrap';
+
+      const box = document.createElement('div');
+      box.className = `ll-box ${i === hl ? 'highlight' : ''}`;
+      box.innerHTML = `<div class="ll-val">${val}</div><div class="ll-ptr">→</div>`;
+      nodeWrap.appendChild(box);
+
+      if (i < data.length - 1) {
+        const a = document.createElement('div');
+        a.className = 'll-arrow';
+        a.textContent = '';
+        nodeWrap.appendChild(a);
+      }
+
+      container.appendChild(nodeWrap);
+    });
+
+    const nullNode = document.createElement('div');
+    nullNode.className = 'll-null';
+    nullNode.style.marginBottom = '0';
+    nullNode.innerHTML = '→ <span style="color:var(--danger)">NULL</span>';
+    container.appendChild(nullNode);
+  }
+
+  /* ---- Operations ---- */
+  async function push(val) {
+    if (isNaN(val)) return setLog('<span class="log-err">✗ Invalid value</span>');
+    val = parseInt(val);
+
+    if (data.length >= 20) return setLog('<span class="log-err">✗ Structure full (max 20)</span>');
+
+    data.push(val);
+    render(data.length - 1, 'highlight');
+    const name = { array: 'Array.push', stack: 'Stack.push', queue: 'Queue.enqueue', linkedlist: 'List.append' }[currentStruct];
+    setLog(`<span class="log-op">${name}</span>(<span class="log-val">${val}</span>) → inserted at index <span class="log-val">${data.length - 1}</span>`);
+
+    await sleep(600);
+    render();
+  }
+
+  async function pop() {
+    if (data.length === 0) return setLog('<span class="log-err">✗ Structure is empty</span>');
+    const idx = currentStruct === 'queue' ? 0 : data.length - 1;
+    const val = currentStruct === 'queue' ? data.shift() : data.pop();
+
+    render(idx, 'highlight-danger');
+    const name = { array: 'Array.pop', stack: 'Stack.pop', queue: 'Queue.dequeue', linkedlist: 'List.removeHead' }[currentStruct];
+    setLog(`<span class="log-op">${name}</span>() → removed <span class="log-val">${val}</span>`);
+
+    await sleep(500);
+    render();
+  }
+
+  async function peek() {
+    if (data.length === 0) return setLog('<span class="log-err">✗ Structure is empty</span>');
+    const idx = currentStruct === 'queue' ? 0 : data.length - 1;
+    const val = data[idx];
+
+    render(idx, 'highlight-2');
+    const name = { array: 'Array.peek', stack: 'Stack.peek', queue: 'Queue.front', linkedlist: 'List.head' }[currentStruct];
+    setLog(`<span class="log-op">${name}</span>() → <span class="log-val">${val}</span>`);
+
+    await sleep(800);
+    render();
+  }
+
+  function clear() {
+    data = [];
+    render();
+    setLog('<span class="log-op">reset</span>() → structure cleared');
+  }
+
+  function generateRandom() {
+    const count = randInt(4, 10);
+    data = Array.from({ length: count }, () => randInt(1, 99));
+    render();
+    setLog(`<span class="log-op">random</span>() → generated ${count} values`);
+  }
+
+  /* ---- Init structure switcher ---- */
+  function init() {
+    document.querySelectorAll('[data-struct]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-struct]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStruct = btn.dataset.struct;
+        data = [];
+        updateComplexity(currentStruct);
+        render();
+        setLog(`<span class="log-op">switched</span>() → now viewing <span class="log-val">${currentStruct}</span>`);
+      });
+    });
+
+    document.getElementById('btnPush').addEventListener('click', () => {
+      push(document.getElementById('structInput').value);
+    });
+    document.getElementById('btnPop').addEventListener('click', pop);
+    document.getElementById('btnPeek').addEventListener('click', peek);
+    document.getElementById('btnRandom').addEventListener('click', generateRandom);
+    document.getElementById('btnClearStruct').addEventListener('click', clear);
+
+    document.getElementById('structInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') push(e.target.value);
+    });
+
+    updateComplexity('array');
+    generateRandom();
+  }
+
+  return { init };
+})();
+
+
+/* ================================================================
+   5. SORTING MODULE
+   ================================================================ */
+const SORT = (() => {
+  /* ---- State ---- */
+  let array      = [];
+  let steps      = [];      // pre-computed animation frames
+  let stepIdx    = 0;
+  let playing    = false;
+  let paused     = false;
+  let animTimer  = null;
+  let currentAlgo = 'bubble';
+  let stats      = { steps: 0, comparisons: 0, swaps: 0 };
+
+  /* ---- Complexity tables ---- */
+  const SORT_COMPLEXITY = {
+    bubble: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)',    stable: 'Yes' },
+    merge:  { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)', stable: 'Yes' },
+    quick:  { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)',      space: 'O(log n)', stable: 'No' },
+  };
+
+  function updateSortComplexity(algo) {
+    const c = SORT_COMPLEXITY[algo];
+    document.getElementById('sBest').textContent   = c.best;
+    document.getElementById('sAvg').textContent    = c.avg;
+    document.getElementById('sWorst').textContent  = c.worst;
+    document.getElementById('sSpace').textContent  = c.space;
+    document.getElementById('sStable').textContent = c.stable;
+  }
+
+  /* ---- Render bars ---- */
+  function renderBars(state = null) {
+    const canvas = document.getElementById('sortCanvas');
+    const arr = state ? state.array : array;
+    const cmp = state ? (state.comparing || []) : [];
+    const swp = state ? (state.swapping  || []) : [];
+    const pvt = state ? (state.pivot != null ? [state.pivot] : []) : [];
+    const done = state ? (state.done || []) : [];
+
+    canvas.innerHTML = '';
+    const max = Math.max(...arr, 1);
+    const showVals = arr.length <= 30;
+
+    arr.forEach((val, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'sort-bar';
+      bar.style.height = `${(val / max) * 100}%`;
+
+      if (done.includes(i))      bar.classList.add('sorted');
+      else if (swp.includes(i))  bar.classList.add('swapping');
+      else if (pvt.includes(i))  bar.classList.add('pivot');
+      else if (cmp.includes(i))  bar.classList.add('comparing');
+
+      if (showVals) {
+        const label = document.createElement('div');
+        label.className = 'bar-val';
+        label.textContent = val;
+        bar.appendChild(label);
+      }
+
+      canvas.appendChild(bar);
+    });
+  }
+
+  /* ---- Stat counter ---- */
+  function updateStats() {
+    document.getElementById('stepCounter').innerHTML =
+      `Steps: <b>${stats.steps}</b> &nbsp;|&nbsp; Comparisons: <b>${stats.comparisons}</b> &nbsp;|&nbsp; Swaps: <b>${stats.swaps}</b>`;
+  }
+
+  /* ================================================================
+     ALGORITHM: Generate animation steps (no DOM manipulation)
+     Each step: { array, comparing, swapping, pivot, done }
+     ================================================================ */
+
+  /* ---- Bubble Sort ---- */
+  function genBubbleSteps(input) {
+    const arr = [...input];
+    const frames = [];
+    const n = arr.length;
+    const done = new Set();
+
+    for (let i = 0; i < n - 1; i++) {
+      let swapped = false;
+      for (let j = 0; j < n - i - 1; j++) {
+        frames.push({ array: [...arr], comparing: [j, j+1], swapping: [], done: [...done] });
+        if (arr[j] > arr[j+1]) {
+          [arr[j], arr[j+1]] = [arr[j+1], arr[j]];
+          swapped = true;
+          frames.push({ array: [...arr], comparing: [], swapping: [j, j+1], done: [...done] });
+        }
+      }
+      done.add(n - 1 - i);
+      if (!swapped) { for (let k = 0; k < n; k++) done.add(k); break; }
+    }
+    done.add(0);
+    frames.push({ array: [...arr], comparing: [], swapping: [], done: [...done] });
+    return frames;
+  }
+
+  /* ---- Merge Sort ---- */
+  function genMergeSteps(input) {
+    const arr = [...input];
+    const frames = [];
+    mergeSortHelper(arr, 0, arr.length - 1, frames);
+    const all = Array.from({ length: arr.length }, (_, i) => i);
+    frames.push({ array: [...arr], comparing: [], swapping: [], done: all });
+    return frames;
+  }
+
+  function mergeSortHelper(arr, lo, hi, frames) {
+    if (lo >= hi) return;
+    const mid = Math.floor((lo + hi) / 2);
+    mergeSortHelper(arr, lo, mid, frames);
+    mergeSortHelper(arr, mid + 1, hi, frames);
+    merge(arr, lo, mid, hi, frames);
+  }
+
+  function merge(arr, lo, mid, hi, frames) {
+    const left  = arr.slice(lo, mid + 1);
+    const right = arr.slice(mid + 1, hi + 1);
+    let i = 0, j = 0, k = lo;
+
+    while (i < left.length && j < right.length) {
+      frames.push({ array: [...arr], comparing: [lo + i, mid + 1 + j], swapping: [], done: [] });
+      if (left[i] <= right[j]) {
+        arr[k++] = left[i++];
+      } else {
+        arr[k++] = right[j++];
+        frames.push({ array: [...arr], comparing: [], swapping: [k - 1], done: [] });
+      }
+    }
+    while (i < left.length) { arr[k++] = left[i++]; }
+    while (j < right.length) { arr[k++] = right[j++]; }
+  }
+
+  /* ---- Quick Sort ---- */
+  function genQuickSteps(input) {
+    const arr = [...input];
+    const frames = [];
+    quickSortHelper(arr, 0, arr.length - 1, frames);
+    const all = Array.from({ length: arr.length }, (_, i) => i);
+    frames.push({ array: [...arr], comparing: [], swapping: [], pivot: null, done: all });
+    return frames;
+  }
+
+  function quickSortHelper(arr, lo, hi, frames) {
+    if (lo >= hi) return;
+    const p = partition(arr, lo, hi, frames);
+    quickSortHelper(arr, lo, p - 1, frames);
+    quickSortHelper(arr, p + 1, hi, frames);
+  }
+
+  function partition(arr, lo, hi, frames) {
+    const pivot = arr[hi];
+    let i = lo - 1;
+    for (let j = lo; j < hi; j++) {
+      frames.push({ array: [...arr], comparing: [j, hi], swapping: [], pivot: hi, done: [] });
+      if (arr[j] <= pivot) {
+        i++;
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+        if (i !== j) frames.push({ array: [...arr], comparing: [], swapping: [i, j], pivot: hi, done: [] });
+      }
+    }
+    [arr[i + 1], arr[hi]] = [arr[hi], arr[i + 1]];
+    frames.push({ array: [...arr], comparing: [], swapping: [i + 1, hi], pivot: null, done: [] });
+    return i + 1;
+  }
+
+  /* ---- Compute steps ---- */
+  function computeSteps() {
+    if (currentAlgo === 'bubble') steps = genBubbleSteps(array);
+    else if (currentAlgo === 'merge') steps = genMergeSteps(array);
+    else steps = genQuickSteps(array);
+  }
+
+  /* ---- Playback ---- */
+  function getDelay() {
+    const speed = parseInt(document.getElementById('speedSlider').value);
+    return Math.round(650 / speed); // 1=650ms, 10=65ms
+  }
+
+  function playNext() {
+    if (!playing || paused) return;
+    if (stepIdx >= steps.length) {
+      playing = false;
+      updateButtons();
+      return;
+    }
+
+    const frame = steps[stepIdx++];
+    renderBars(frame);
+
+    // Count stats
+    if (frame.comparing && frame.comparing.length) stats.comparisons++;
+    if (frame.swapping  && frame.swapping.length)  stats.swaps++;
+    stats.steps++;
+    updateStats();
+
+    animTimer = setTimeout(playNext, getDelay());
+  }
+
+  function start() {
+    if (playing && !paused) return;
+    if (!playing) {
+      computeSteps();
+      stepIdx = 0;
+      stats = { steps: 0, comparisons: 0, swaps: 0 };
+    }
+    playing = true;
+    paused  = false;
+    updateButtons();
+    playNext();
+  }
+
+  function pause() {
+    paused = !paused;
+    document.getElementById('btnSortPause').textContent = paused ? '▶ Resume' : '⏸ Pause';
+    if (!paused) playNext();
+  }
+
+  function reset() {
+    clearTimeout(animTimer);
+    playing = false; paused = false;
+    stepIdx = 0;
+    stats = { steps: 0, comparisons: 0, swaps: 0 };
+    updateStats();
+    generateArray(parseInt(document.getElementById('sizeSlider').value));
+    renderBars();
+    updateButtons();
+    document.getElementById('btnSortPause').textContent = '⏸ Pause';
+  }
+
+  function updateButtons() {
+    document.getElementById('btnSortStart').disabled = playing && !paused;
+    document.getElementById('btnSortPause').disabled = !playing;
+  }
+
+  /* ---- Array generators ---- */
+  function generateArray(size) {
+    array = Array.from({ length: size }, () => randInt(5, 99));
+    renderBars();
+  }
+
+  /* ---- Init ---- */
+  function init() {
+    // Algo switcher
+    document.querySelectorAll('[data-algo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-algo]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentAlgo = btn.dataset.algo;
+        updateSortComplexity(currentAlgo);
+        reset();
+      });
+    });
+
+    // Controls
+    document.getElementById('btnSortStart').addEventListener('click', start);
+    document.getElementById('btnSortPause').addEventListener('click', pause);
+    document.getElementById('btnSortReset').addEventListener('click', reset);
+    document.getElementById('btnSortRandom').addEventListener('click', () => {
+      clearTimeout(animTimer); playing = false; paused = false;
+      updateButtons();
+      generateArray(parseInt(document.getElementById('sizeSlider').value));
+      stats = { steps: 0, comparisons: 0, swaps: 0 }; updateStats();
+    });
+
+    // Custom input
+    document.getElementById('btnSortCustom').addEventListener('click', () => {
+      const raw = document.getElementById('sortCustomInput').value;
+      const parsed = raw.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+      if (parsed.length < 2) return alert('Enter at least 2 valid numbers.');
+      clearTimeout(animTimer); playing = false; paused = false; updateButtons();
+      array = parsed.slice(0, 60);
+      document.getElementById('sizeSlider').value = array.length;
+      document.getElementById('sizeVal').textContent = array.length;
+      renderBars();
+      stats = { steps: 0, comparisons: 0, swaps: 0 }; updateStats();
+    });
+
+    // Sliders
+    document.getElementById('sizeSlider').addEventListener('input', e => {
+      document.getElementById('sizeVal').textContent = e.target.value;
+      if (!playing) generateArray(parseInt(e.target.value));
+    });
+    document.getElementById('speedSlider').addEventListener('input', e => {
+      document.getElementById('speedVal').textContent = e.target.value;
+    });
+
+    updateSortComplexity('bubble');
+    generateArray(20);
+    updateButtons();
+  }
+
+  return { init };
+})();
+
+
+/* ================================================================
+   6. BOOT
+   ================================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  DS.init();
+  SORT.init();
+});
+
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Visualizer — Data Structures & Algorithms</title>
+  <style>
+/* ============================================================
+   DSA Visualizer — style.css
+   Theme: Dark-first, neon-accent terminal aesthetic
+   ============================================================ */
+
+/* ---------- CSS Variables ---------- */
+:root {
+  --bg:        #0d0f14;
+  --bg2:       #13161e;
+  --bg3:       #1a1f2e;
+  --border:    #252b3b;
+  --text:      #e2e8f0;
+  --text2:     #8892a4;
+  --accent:    #00f5d4;
+  --accent2:   #7b61ff;
+  --danger:    #ff4d6d;
+  --warn:      #ffd166;
+  --success:   #06d6a0;
+  --bar-def:   #3a4a6b;
+  --bar-cmp:   #7b61ff;
+  --bar-swap:  #ff4d6d;
+  --bar-done:  #00f5d4;
+  --bar-pivot: #ffd166;
+
+  --radius:    10px;
+  --shadow:    0 4px 32px rgba(0,0,0,.45);
+  --transition: .22s cubic-bezier(.4,0,.2,1);
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Syne', sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:        #f0f4fa;
+  --bg2:       #ffffff;
+  --bg3:       #e4ecf7;
+  --border:    #c9d6e8;
+  --text:      #1a2035;
+  --text2:     #5a6577;
+  --bar-def:   #aabcdc;
+  --shadow:    0 4px 24px rgba(0,0,0,.12);
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-mono);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+
+/* ---------- Header ---------- */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.header-inner {
+  max-width: 1280px; margin: 0 auto;
+  padding: 0 20px;
+  height: 60px;
+  display: flex; align-items: center; gap: 20px;
+}
+
+/* Logo */
+.logo { display: flex; align-items: center; gap: 4px; user-select: none; flex-shrink: 0; }
+.logo-bracket { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); font-weight: 800; }
+.logo-text { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; letter-spacing: .04em; color: var(--text); }
+.logo-sub { font-size: .72rem; color: var(--text2); letter-spacing: .12em; text-transform: uppercase; padding-left: 6px; }
+
+/* Tab nav */
+.tab-nav { display: flex; gap: 4px; flex: 1; justify-content: center; }
+.tab-btn {
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 600;
+  padding: 6px 18px; border-radius: 6px; border: 1px solid transparent;
+  background: transparent; color: var(--text2); cursor: pointer;
+  transition: all var(--transition); letter-spacing: .05em;
+}
+.tab-btn:hover { color: var(--text); background: var(--bg3); }
+.tab-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* Theme toggle */
+.theme-toggle {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); flex-shrink: 0;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Main Layout ---------- */
+.main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* ---------- Tab Panels ---------- */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Structure / Algo Nav ---------- */
+.structure-nav {
+  display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.struct-btn {
+  font-family: var(--font-mono); font-size: .78rem; font-weight: 600;
+  padding: 8px 20px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg2);
+  color: var(--text2); cursor: pointer; transition: all var(--transition);
+  letter-spacing: .05em;
+}
+.struct-btn:hover { color: var(--accent); border-color: var(--accent); }
+.struct-btn.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+/* ---------- Complexity Bar ---------- */
+.complexity-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.complexity-item { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 80px; flex: 1; }
+.c-label { font-size: .68rem; color: var(--text2); text-transform: uppercase; letter-spacing: .1em; }
+.c-val { font-size: .85rem; font-weight: 700; color: var(--accent); font-family: var(--font-mono); }
+
+/* ---------- Viz Card ---------- */
+.viz-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  min-height: 260px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 16px;
+  position: relative; overflow: hidden;
+}
+/* subtle grid background */
+.viz-card::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: .18;
+}
+
+/* ---------- Structure Visual Area ---------- */
+.struct-visual {
+  display: flex; align-items: flex-end; justify-content: flex-start;
+  gap: 8px; flex-wrap: wrap; min-height: 160px;
+  padding: 12px 0; position: relative; z-index: 1;
+}
+
+/* Array / Stack / Queue node */
+.ds-node {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  animation: nodeIn .3s cubic-bezier(.175,.885,.32,1.275);
+  position: relative;
+}
+@keyframes nodeIn {
+  from { opacity: 0; transform: scale(0) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes nodeOut {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0) translateY(-20px); }
+}
+.node-box {
+  width: 52px; height: 52px;
+  background: var(--bg3); border: 2px solid var(--border);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: .9rem; font-weight: 700; color: var(--text);
+  transition: all .25s;
+  position: relative; z-index: 1;
+}
+.node-box.highlight { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 18px var(--accent); background: rgba(0,245,212,.08); }
+.node-box.highlight-2 { border-color: var(--warn); color: var(--warn); box-shadow: 0 0 18px var(--warn); }
+.node-box.highlight-danger { border-color: var(--danger); color: var(--danger); box-shadow: 0 0 18px var(--danger); }
+.node-index { font-size: .62rem; color: var(--text2); font-family: var(--font-mono); }
+
+/* Stack pointer */
+.stack-top-label {
+  font-size: .65rem; color: var(--accent); letter-spacing: .08em;
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Linked list arrow */
+.ll-arrow {
+  display: flex; align-items: center; margin-bottom: 16px; color: var(--accent2);
+  font-size: 1.3rem; user-select: none; animation: nodeIn .3s ease;
+}
+.ll-null {
+  font-size: .75rem; color: var(--text2); font-family: var(--font-mono);
+  margin-bottom: 16px; animation: nodeIn .3s ease;
+}
+.ll-node-wrap { display: flex; align-items: center; gap: 0; animation: nodeIn .3s ease; }
+.ll-box {
+  border: 2px solid var(--border); border-radius: 8px; overflow: hidden;
+  display: flex; background: var(--bg3); transition: all .25s;
+}
+.ll-val {
+  width: 44px; height: 52px; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .9rem; border-right: 2px solid var(--border);
+}
+.ll-ptr {
+  width: 28px; height: 52px; display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; color: var(--accent2);
+}
+.ll-box.highlight { border-color: var(--accent); box-shadow: 0 0 16px var(--accent); }
+
+/* Queue front/rear labels */
+.q-label {
+  font-size: .62rem; color: var(--warn);
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* ---------- Operation Log ---------- */
+.operation-log {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 16px; min-height: 52px; font-size: .78rem; color: var(--text2);
+  font-family: var(--font-mono); display: flex; align-items: center; z-index: 1;
+}
+.log-placeholder { opacity: .5; font-style: italic; }
+.log-entry { color: var(--text); line-height: 1.6; }
+.log-entry .log-op { color: var(--accent); font-weight: 700; }
+.log-entry .log-val { color: var(--warn); }
+.log-entry .log-err { color: var(--danger); }
+
+/* ---------- Controls ---------- */
+.controls-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; }
+.input-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ctrl-input {
+  font-family: var(--font-mono); font-size: .82rem;
+  padding: 8px 14px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--bg3);
+  color: var(--text); outline: none; width: 160px;
+  transition: border-color var(--transition);
+}
+.ctrl-input:focus { border-color: var(--accent); }
+.ctrl-input.wide { width: 320px; }
+.ctrl-btn {
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 600;
+  padding: 8px 16px; border-radius: 7px; border: 1px solid transparent;
+  cursor: pointer; transition: all var(--transition); white-space: nowrap;
+  letter-spacing: .03em;
+}
+.ctrl-btn.primary { background: var(--accent); color: #000; }
+.ctrl-btn.primary:hover { filter: brightness(1.15); }
+.ctrl-btn.danger  { background: var(--danger); color: #fff; }
+.ctrl-btn.danger:hover { filter: brightness(1.15); }
+.ctrl-btn.accent  { background: var(--accent2); color: #fff; }
+.ctrl-btn.accent:hover { filter: brightness(1.15); }
+.ctrl-btn.ghost   { background: var(--bg3); color: var(--text2); border-color: var(--border); }
+.ctrl-btn.ghost:hover { color: var(--text); border-color: var(--accent2); }
+.ctrl-btn:disabled { opacity: .4; cursor: not-allowed; filter: none !important; }
+
+.ctrl-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .78rem; color: var(--text2); white-space: nowrap;
+}
+.slider { width: 100px; accent-color: var(--accent); cursor: pointer; }
+
+/* ---------- Sorting ---------- */
+.sort-card { min-height: 320px; }
+.sort-bar-wrap {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 2px; height: 260px; padding: 0 4px; position: relative; z-index: 1;
+  overflow: hidden;
+}
+.sort-bar {
+  flex: 1; max-width: 40px; border-radius: 4px 4px 0 0;
+  background: var(--bar-def); transition: height .12s ease, background .12s ease;
+  position: relative; min-width: 3px;
+}
+.sort-bar.comparing { background: var(--bar-cmp); box-shadow: 0 0 10px var(--bar-cmp); }
+.sort-bar.swapping  { background: var(--bar-swap); box-shadow: 0 0 10px var(--bar-swap); }
+.sort-bar.sorted    { background: var(--bar-done); }
+.sort-bar.pivot     { background: var(--bar-pivot); box-shadow: 0 0 10px var(--bar-pivot); }
+
+.sort-bar .bar-val {
+  position: absolute; bottom: calc(100% + 3px); left: 50%;
+  transform: translateX(-50%);
+  font-size: .55rem; color: var(--text2); white-space: nowrap;
+  pointer-events: none;
+}
+
+.step-counter {
+  font-size: .75rem; color: var(--text2); text-align: center;
+  font-family: var(--font-mono); z-index: 1;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .header-inner { gap: 10px; }
+  .logo-sub { display: none; }
+  .tab-btn { padding: 5px 10px; font-size: .72rem; }
+  .ctrl-input.wide { width: 100%; }
+  .input-group { gap: 6px; }
+  .ctrl-btn { padding: 7px 10px; font-size: .74rem; }
+  .node-box { width: 42px; height: 42px; font-size: .78rem; }
+}
+
+</style>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-bracket">{</span>
+        <span class="logo-text">DSA</span>
+        <span class="logo-bracket">}</span>
+        <span class="logo-sub">Visualizer</span>
+      </div>
+      <nav class="tab-nav" id="mainNav">
+        <button class="tab-btn active" data-tab="structures">Data Structures</button>
+        <button class="tab-btn" data-tab="sorting">Sorting</button>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DATA STRUCTURES TAB -->
+    <section class="tab-panel active" id="tab-structures">
+      <div class="structure-nav">
+        <button class="struct-btn active" data-struct="array">Array</button>
+        <button class="struct-btn" data-struct="stack">Stack</button>
+        <button class="struct-btn" data-struct="queue">Queue</button>
+        <button class="struct-btn" data-struct="linkedlist">Linked List</button>
+      </div>
+
+      <div class="complexity-bar">
+        <div class="complexity-item"><span class="c-label">Access</span><span class="c-val" id="cAccess">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Search</span><span class="c-val" id="cSearch">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Insert</span><span class="c-val" id="cInsert">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Delete</span><span class="c-val" id="cDelete">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Space</span><span class="c-val" id="cSpace">O(n)</span></div>
+      </div>
+
+      <div class="viz-card" id="structureCanvas">
+        <div class="struct-visual" id="structureVisual"></div>
+        <div class="operation-log" id="operationLog">
+          <span class="log-placeholder">Operations will appear here…</span>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="input-group">
+          <input type="number" id="structInput" class="ctrl-input" placeholder="Value (e.g. 42)" min="-99" max="999" />
+          <button class="ctrl-btn primary" id="btnPush">Push / Insert</button>
+          <button class="ctrl-btn danger"  id="btnPop">Pop / Remove</button>
+          <button class="ctrl-btn accent"  id="btnPeek">Peek / Front</button>
+          <button class="ctrl-btn ghost"   id="btnRandom">⚡ Random</button>
+          <button class="ctrl-btn ghost"   id="btnClearStruct">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SORTING TAB -->
+    <section class="tab-panel" id="tab-sorting">
+      <div class="structure-nav">
+        <button class="struct-btn active" data-algo="bubble">Bubble Sort</button>
+        <button class="struct-btn" data-algo="merge">Merge Sort</button>
+        <button class="struct-btn" data-algo="quick">Quick Sort</button>
+      </div>
+
+      <div class="complexity-bar">
+        <div class="complexity-item"><span class="c-label">Best</span><span class="c-val" id="sBest">O(n)</span></div>
+        <div class="complexity-item"><span class="c-label">Average</span><span class="c-val" id="sAvg">O(n²)</span></div>
+        <div class="complexity-item"><span class="c-label">Worst</span><span class="c-val" id="sWorst">O(n²)</span></div>
+        <div class="complexity-item"><span class="c-label">Space</span><span class="c-val" id="sSpace">O(1)</span></div>
+        <div class="complexity-item"><span class="c-label">Stable</span><span class="c-val" id="sStable">Yes</span></div>
+      </div>
+
+      <div class="viz-card sort-card">
+        <div class="sort-bar-wrap" id="sortCanvas"></div>
+        <div class="step-counter" id="stepCounter">Steps: 0 &nbsp;|&nbsp; Comparisons: 0 &nbsp;|&nbsp; Swaps: 0</div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="input-group">
+          <label class="ctrl-label">Size
+            <input type="range" id="sizeSlider" min="5" max="60" value="20" class="slider" />
+            <span id="sizeVal">20</span>
+          </label>
+          <label class="ctrl-label">Speed
+            <input type="range" id="speedSlider" min="1" max="10" value="5" class="slider" />
+            <span id="speedVal">5</span>
+          </label>
+          <button class="ctrl-btn primary" id="btnSortStart">▶ Start</button>
+          <button class="ctrl-btn accent"  id="btnSortPause">⏸ Pause</button>
+          <button class="ctrl-btn ghost"   id="btnSortReset">↺ Reset</button>
+          <button class="ctrl-btn ghost"   id="btnSortRandom">⚡ New</button>
+        </div>
+        <div class="input-group" style="margin-top:10px">
+          <input type="text" id="sortCustomInput" class="ctrl-input wide" placeholder="Custom values, comma-separated: 5,3,8,1,9" />
+          <button class="ctrl-btn ghost" id="btnSortCustom">Apply</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+/**
+ * DSA Visualizer — app.js
+ * Modular, well-commented vanilla JS
+ */
+
+/* ================================================================
+   1. UTILITIES
+   ================================================================ */
+
+/** Delay helper used by animation steps */
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+/** Clamp a value between min and max */
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+/** Generate a random integer in [lo, hi] */
+const randInt = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1)) + lo;
+
+/** Show the operation log entry */
+function setLog(html) {
+  const log = document.getElementById('operationLog');
+  log.innerHTML = `<span class="log-entry">${html}</span>`;
+}
+
+
+/* ================================================================
+   2. THEME TOGGLE
+   ================================================================ */
+(function initTheme() {
+  const btn = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  btn.addEventListener('click', () => {
+    const isDark = root.dataset.theme === 'dark';
+    root.dataset.theme = isDark ? 'light' : 'dark';
+    btn.textContent = isDark ? '☾' : '☀';
+  });
+})();
+
+
+/* ================================================================
+   3. TAB NAVIGATION
+   ================================================================ */
+(function initTabs() {
+  document.getElementById('mainNav').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+  });
+})();
+
+
+/* ================================================================
+   4. DATA STRUCTURES MODULE
+   ================================================================ */
+const DS = (() => {
+  /* ---- State ---- */
+  let currentStruct = 'array';
+  let data = [];          // generic data array
+  let headIndex = 0;      // queue front pointer index (for queue display)
+
+  /* ---- Complexity tables ---- */
+  const COMPLEXITY = {
+    array:      { access: 'O(1)', search: 'O(n)', insert: 'O(1)*', delete: 'O(n)', space: 'O(n)' },
+    stack:      { access: 'O(n)', search: 'O(n)', insert: 'O(1)',  delete: 'O(1)', space: 'O(n)' },
+    queue:      { access: 'O(n)', search: 'O(n)', insert: 'O(1)',  delete: 'O(1)', space: 'O(n)' },
+    linkedlist: { access: 'O(n)', search: 'O(n)', insert: 'O(1)',  delete: 'O(n)', space: 'O(n)' },
+  };
+
+  /* ---- Update complexity bar ---- */
+  function updateComplexity(type) {
+    const c = COMPLEXITY[type];
+    document.getElementById('cAccess').textContent = c.access;
+    document.getElementById('cSearch').textContent = c.search;
+    document.getElementById('cInsert').textContent = c.insert;
+    document.getElementById('cDelete').textContent = c.delete;
+    document.getElementById('cSpace').textContent  = c.space;
+  }
+
+  /* ---- Render ---- */
+  function render(highlightIndex = -1, highlightType = 'highlight') {
+    const visual = document.getElementById('structureVisual');
+    visual.innerHTML = '';
+
+    if (currentStruct === 'linkedlist') {
+      renderLinkedList(visual, highlightIndex);
+    } else if (currentStruct === 'stack') {
+      renderStack(visual, highlightIndex, highlightType);
+    } else if (currentStruct === 'queue') {
+      renderQueue(visual, highlightIndex, highlightType);
+    } else {
+      renderArray(visual, highlightIndex, highlightType);
+    }
+  }
+
+  /* ---- Array ---- */
+  function renderArray(container, hl, hlType) {
+    data.forEach((val, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'ds-node';
+      wrap.innerHTML = `
+        <div class="node-box ${i === hl ? hlType : ''}">${val}</div>
+        <div class="node-index">${i}</div>`;
+      container.appendChild(wrap);
+    });
+  }
+
+  /* ---- Stack (top at end of array) ---- */
+  function renderStack(container, hl, hlType) {
+    container.style.flexDirection = 'row';
+    container.style.alignItems = 'flex-end';
+
+    [...data].forEach((val, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'ds-node';
+      const isTop = i === data.length - 1;
+      wrap.innerHTML = `
+        ${isTop ? '<span class="stack-top-label">TOP ▼</span>' : ''}
+        <div class="node-box ${i === hl ? hlType : ''}">${val}</div>
+        <div class="node-index">${i}</div>`;
+      container.appendChild(wrap);
+    });
+  }
+
+  /* ---- Queue ---- */
+  function renderQueue(container, hl, hlType) {
+    if (data.length === 0) return;
+    data.forEach((val, i) => {
+      const isFirst = i === 0;
+      const isLast  = i === data.length - 1;
+      const wrap = document.createElement('div');
+      wrap.className = 'ds-node';
+      wrap.style.position = 'relative';
+      wrap.innerHTML = `
+        <div class="node-box ${i === hl ? hlType : ''}">${val}</div>
+        <div class="node-index">${i}</div>
+        ${isFirst ? '<span class="q-label">FRONT</span>' : ''}
+        ${isLast && data.length > 1 ? '<span class="q-label" style="color:var(--accent)">REAR</span>' : ''}`;
+      container.appendChild(wrap);
+    });
+  }
+
+  /* ---- Linked List ---- */
+  function renderLinkedList(container, hl) {
+    container.style.flexWrap = 'wrap';
+    container.style.alignItems = 'center';
+
+    if (data.length === 0) {
+      const nullLabel = document.createElement('div');
+      nullLabel.className = 'll-null';
+      nullLabel.textContent = 'HEAD → NULL';
+      container.appendChild(nullLabel);
+      return;
+    }
+
+    // HEAD label
+    const head = document.createElement('div');
+    head.className = 'll-null';
+    head.style.marginBottom = '0';
+    head.textContent = 'HEAD';
+    container.appendChild(head);
+
+    const arr = document.createElement('div');
+    arr.className = 'll-arrow';
+    arr.textContent = '→';
+    container.appendChild(arr);
+
+    data.forEach((val, i) => {
+      const nodeWrap = document.createElement('div');
+      nodeWrap.className = 'll-node-wrap';
+
+      const box = document.createElement('div');
+      box.className = `ll-box ${i === hl ? 'highlight' : ''}`;
+      box.innerHTML = `<div class="ll-val">${val}</div><div class="ll-ptr">→</div>`;
+      nodeWrap.appendChild(box);
+
+      if (i < data.length - 1) {
+        const a = document.createElement('div');
+        a.className = 'll-arrow';
+        a.textContent = '';
+        nodeWrap.appendChild(a);
+      }
+
+      container.appendChild(nodeWrap);
+    });
+
+    const nullNode = document.createElement('div');
+    nullNode.className = 'll-null';
+    nullNode.style.marginBottom = '0';
+    nullNode.innerHTML = '→ <span style="color:var(--danger)">NULL</span>';
+    container.appendChild(nullNode);
+  }
+
+  /* ---- Operations ---- */
+  async function push(val) {
+    if (isNaN(val)) return setLog('<span class="log-err">✗ Invalid value</span>');
+    val = parseInt(val);
+
+    if (data.length >= 20) return setLog('<span class="log-err">✗ Structure full (max 20)</span>');
+
+    data.push(val);
+    render(data.length - 1, 'highlight');
+    const name = { array: 'Array.push', stack: 'Stack.push', queue: 'Queue.enqueue', linkedlist: 'List.append' }[currentStruct];
+    setLog(`<span class="log-op">${name}</span>(<span class="log-val">${val}</span>) → inserted at index <span class="log-val">${data.length - 1}</span>`);
+
+    await sleep(600);
+    render();
+  }
+
+  async function pop() {
+    if (data.length === 0) return setLog('<span class="log-err">✗ Structure is empty</span>');
+    const idx = currentStruct === 'queue' ? 0 : data.length - 1;
+    const val = currentStruct === 'queue' ? data.shift() : data.pop();
+
+    render(idx, 'highlight-danger');
+    const name = { array: 'Array.pop', stack: 'Stack.pop', queue: 'Queue.dequeue', linkedlist: 'List.removeHead' }[currentStruct];
+    setLog(`<span class="log-op">${name}</span>() → removed <span class="log-val">${val}</span>`);
+
+    await sleep(500);
+    render();
+  }
+
+  async function peek() {
+    if (data.length === 0) return setLog('<span class="log-err">✗ Structure is empty</span>');
+    const idx = currentStruct === 'queue' ? 0 : data.length - 1;
+    const val = data[idx];
+
+    render(idx, 'highlight-2');
+    const name = { array: 'Array.peek', stack: 'Stack.peek', queue: 'Queue.front', linkedlist: 'List.head' }[currentStruct];
+    setLog(`<span class="log-op">${name}</span>() → <span class="log-val">${val}</span>`);
+
+    await sleep(800);
+    render();
+  }
+
+  function clear() {
+    data = [];
+    render();
+    setLog('<span class="log-op">reset</span>() → structure cleared');
+  }
+
+  function generateRandom() {
+    const count = randInt(4, 10);
+    data = Array.from({ length: count }, () => randInt(1, 99));
+    render();
+    setLog(`<span class="log-op">random</span>() → generated ${count} values`);
+  }
+
+  /* ---- Init structure switcher ---- */
+  function init() {
+    document.querySelectorAll('[data-struct]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-struct]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStruct = btn.dataset.struct;
+        data = [];
+        updateComplexity(currentStruct);
+        render();
+        setLog(`<span class="log-op">switched</span>() → now viewing <span class="log-val">${currentStruct}</span>`);
+      });
+    });
+
+    document.getElementById('btnPush').addEventListener('click', () => {
+      push(document.getElementById('structInput').value);
+    });
+    document.getElementById('btnPop').addEventListener('click', pop);
+    document.getElementById('btnPeek').addEventListener('click', peek);
+    document.getElementById('btnRandom').addEventListener('click', generateRandom);
+    document.getElementById('btnClearStruct').addEventListener('click', clear);
+
+    document.getElementById('structInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') push(e.target.value);
+    });
+
+    updateComplexity('array');
+    generateRandom();
+  }
+
+  return { init };
+})();
+
+
+/* ================================================================
+   5. SORTING MODULE
+   ================================================================ */
+const SORT = (() => {
+  /* ---- State ---- */
+  let array      = [];
+  let steps      = [];      // pre-computed animation frames
+  let stepIdx    = 0;
+  let playing    = false;
+  let paused     = false;
+  let animTimer  = null;
+  let currentAlgo = 'bubble';
+  let stats      = { steps: 0, comparisons: 0, swaps: 0 };
+
+  /* ---- Complexity tables ---- */
+  const SORT_COMPLEXITY = {
+    bubble: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)',    stable: 'Yes' },
+    merge:  { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)', stable: 'Yes' },
+    quick:  { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)',      space: 'O(log n)', stable: 'No' },
+  };
+
+  function updateSortComplexity(algo) {
+    const c = SORT_COMPLEXITY[algo];
+    document.getElementById('sBest').textContent   = c.best;
+    document.getElementById('sAvg').textContent    = c.avg;
+    document.getElementById('sWorst').textContent  = c.worst;
+    document.getElementById('sSpace').textContent  = c.space;
+    document.getElementById('sStable').textContent = c.stable;
+  }
+
+  /* ---- Render bars ---- */
+  function renderBars(state = null) {
+    const canvas = document.getElementById('sortCanvas');
+    const arr = state ? state.array : array;
+    const cmp = state ? (state.comparing || []) : [];
+    const swp = state ? (state.swapping  || []) : [];
+    const pvt = state ? (state.pivot != null ? [state.pivot] : []) : [];
+    const done = state ? (state.done || []) : [];
+
+    canvas.innerHTML = '';
+    const max = Math.max(...arr, 1);
+    const showVals = arr.length <= 30;
+
+    arr.forEach((val, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'sort-bar';
+      bar.style.height = `${(val / max) * 100}%`;
+
+      if (done.includes(i))      bar.classList.add('sorted');
+      else if (swp.includes(i))  bar.classList.add('swapping');
+      else if (pvt.includes(i))  bar.classList.add('pivot');
+      else if (cmp.includes(i))  bar.classList.add('comparing');
+
+      if (showVals) {
+        const label = document.createElement('div');
+        label.className = 'bar-val';
+        label.textContent = val;
+        bar.appendChild(label);
+      }
+
+      canvas.appendChild(bar);
+    });
+  }
+
+  /* ---- Stat counter ---- */
+  function updateStats() {
+    document.getElementById('stepCounter').innerHTML =
+      `Steps: <b>${stats.steps}</b> &nbsp;|&nbsp; Comparisons: <b>${stats.comparisons}</b> &nbsp;|&nbsp; Swaps: <b>${stats.swaps}</b>`;
+  }
+
+  /* ================================================================
+     ALGORITHM: Generate animation steps (no DOM manipulation)
+     Each step: { array, comparing, swapping, pivot, done }
+     ================================================================ */
+
+  /* ---- Bubble Sort ---- */
+  function genBubbleSteps(input) {
+    const arr = [...input];
+    const frames = [];
+    const n = arr.length;
+    const done = new Set();
+
+    for (let i = 0; i < n - 1; i++) {
+      let swapped = false;
+      for (let j = 0; j < n - i - 1; j++) {
+        frames.push({ array: [...arr], comparing: [j, j+1], swapping: [], done: [...done] });
+        if (arr[j] > arr[j+1]) {
+          [arr[j], arr[j+1]] = [arr[j+1], arr[j]];
+          swapped = true;
+          frames.push({ array: [...arr], comparing: [], swapping: [j, j+1], done: [...done] });
+        }
+      }
+      done.add(n - 1 - i);
+      if (!swapped) { for (let k = 0; k < n; k++) done.add(k); break; }
+    }
+    done.add(0);
+    frames.push({ array: [...arr], comparing: [], swapping: [], done: [...done] });
+    return frames;
+  }
+
+  /* ---- Merge Sort ---- */
+  function genMergeSteps(input) {
+    const arr = [...input];
+    const frames = [];
+    mergeSortHelper(arr, 0, arr.length - 1, frames);
+    const all = Array.from({ length: arr.length }, (_, i) => i);
+    frames.push({ array: [...arr], comparing: [], swapping: [], done: all });
+    return frames;
+  }
+
+  function mergeSortHelper(arr, lo, hi, frames) {
+    if (lo >= hi) return;
+    const mid = Math.floor((lo + hi) / 2);
+    mergeSortHelper(arr, lo, mid, frames);
+    mergeSortHelper(arr, mid + 1, hi, frames);
+    merge(arr, lo, mid, hi, frames);
+  }
+
+  function merge(arr, lo, mid, hi, frames) {
+    const left  = arr.slice(lo, mid + 1);
+    const right = arr.slice(mid + 1, hi + 1);
+    let i = 0, j = 0, k = lo;
+
+    while (i < left.length && j < right.length) {
+      frames.push({ array: [...arr], comparing: [lo + i, mid + 1 + j], swapping: [], done: [] });
+      if (left[i] <= right[j]) {
+        arr[k++] = left[i++];
+      } else {
+        arr[k++] = right[j++];
+        frames.push({ array: [...arr], comparing: [], swapping: [k - 1], done: [] });
+      }
+    }
+    while (i < left.length) { arr[k++] = left[i++]; }
+    while (j < right.length) { arr[k++] = right[j++]; }
+  }
+
+  /* ---- Quick Sort ---- */
+  function genQuickSteps(input) {
+    const arr = [...input];
+    const frames = [];
+    quickSortHelper(arr, 0, arr.length - 1, frames);
+    const all = Array.from({ length: arr.length }, (_, i) => i);
+    frames.push({ array: [...arr], comparing: [], swapping: [], pivot: null, done: all });
+    return frames;
+  }
+
+  function quickSortHelper(arr, lo, hi, frames) {
+    if (lo >= hi) return;
+    const p = partition(arr, lo, hi, frames);
+    quickSortHelper(arr, lo, p - 1, frames);
+    quickSortHelper(arr, p + 1, hi, frames);
+  }
+
+  function partition(arr, lo, hi, frames) {
+    const pivot = arr[hi];
+    let i = lo - 1;
+    for (let j = lo; j < hi; j++) {
+      frames.push({ array: [...arr], comparing: [j, hi], swapping: [], pivot: hi, done: [] });
+      if (arr[j] <= pivot) {
+        i++;
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+        if (i !== j) frames.push({ array: [...arr], comparing: [], swapping: [i, j], pivot: hi, done: [] });
+      }
+    }
+    [arr[i + 1], arr[hi]] = [arr[hi], arr[i + 1]];
+    frames.push({ array: [...arr], comparing: [], swapping: [i + 1, hi], pivot: null, done: [] });
+    return i + 1;
+  }
+
+  /* ---- Compute steps ---- */
+  function computeSteps() {
+    if (currentAlgo === 'bubble') steps = genBubbleSteps(array);
+    else if (currentAlgo === 'merge') steps = genMergeSteps(array);
+    else steps = genQuickSteps(array);
+  }
+
+  /* ---- Playback ---- */
+  function getDelay() {
+    const speed = parseInt(document.getElementById('speedSlider').value);
+    return Math.round(650 / speed); // 1=650ms, 10=65ms
+  }
+
+  function playNext() {
+    if (!playing || paused) return;
+    if (stepIdx >= steps.length) {
+      playing = false;
+      updateButtons();
+      return;
+    }
+
+    const frame = steps[stepIdx++];
+    renderBars(frame);
+
+    // Count stats
+    if (frame.comparing && frame.comparing.length) stats.comparisons++;
+    if (frame.swapping  && frame.swapping.length)  stats.swaps++;
+    stats.steps++;
+    updateStats();
+
+    animTimer = setTimeout(playNext, getDelay());
+  }
+
+  function start() {
+    if (playing && !paused) return;
+    if (!playing) {
+      computeSteps();
+      stepIdx = 0;
+      stats = { steps: 0, comparisons: 0, swaps: 0 };
+    }
+    playing = true;
+    paused  = false;
+    updateButtons();
+    playNext();
+  }
+
+  function pause() {
+    paused = !paused;
+    document.getElementById('btnSortPause').textContent = paused ? '▶ Resume' : '⏸ Pause';
+    if (!paused) playNext();
+  }
+
+  function reset() {
+    clearTimeout(animTimer);
+    playing = false; paused = false;
+    stepIdx = 0;
+    stats = { steps: 0, comparisons: 0, swaps: 0 };
+    updateStats();
+    generateArray(parseInt(document.getElementById('sizeSlider').value));
+    renderBars();
+    updateButtons();
+    document.getElementById('btnSortPause').textContent = '⏸ Pause';
+  }
+
+  function updateButtons() {
+    document.getElementById('btnSortStart').disabled = playing && !paused;
+    document.getElementById('btnSortPause').disabled = !playing;
+  }
+
+  /* ---- Array generators ---- */
+  function generateArray(size) {
+    array = Array.from({ length: size }, () => randInt(5, 99));
+    renderBars();
+  }
+
+  /* ---- Init ---- */
+  function init() {
+    // Algo switcher
+    document.querySelectorAll('[data-algo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-algo]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentAlgo = btn.dataset.algo;
+        updateSortComplexity(currentAlgo);
+        reset();
+      });
+    });
+
+    // Controls
+    document.getElementById('btnSortStart').addEventListener('click', start);
+    document.getElementById('btnSortPause').addEventListener('click', pause);
+    document.getElementById('btnSortReset').addEventListener('click', reset);
+    document.getElementById('btnSortRandom').addEventListener('click', () => {
+      clearTimeout(animTimer); playing = false; paused = false;
+      updateButtons();
+      generateArray(parseInt(document.getElementById('sizeSlider').value));
+      stats = { steps: 0, comparisons: 0, swaps: 0 }; updateStats();
+    });
+
+    // Custom input
+    document.getElementById('btnSortCustom').addEventListener('click', () => {
+      const raw = document.getElementById('sortCustomInput').value;
+      const parsed = raw.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+      if (parsed.length < 2) return alert('Enter at least 2 valid numbers.');
+      clearTimeout(animTimer); playing = false; paused = false; updateButtons();
+      array = parsed.slice(0, 60);
+      document.getElementById('sizeSlider').value = array.length;
+      document.getElementById('sizeVal').textContent = array.length;
+      renderBars();
+      stats = { steps: 0, comparisons: 0, swaps: 0 }; updateStats();
+    });
+
+    // Sliders
+    document.getElementById('sizeSlider').addEventListener('input', e => {
+      document.getElementById('sizeVal').textContent = e.target.value;
+      if (!playing) generateArray(parseInt(e.target.value));
+    });
+    document.getElementById('speedSlider').addEventListener('input', e => {
+      document.getElementById('speedVal').textContent = e.target.value;
+    });
+
+    updateSortComplexity('bubble');
+    generateArray(20);
+    updateButtons();
+  }
+
+  return { init };
+})();
+
+
+/* ================================================================
+   6. BOOT
+   ================================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  DS.init();
+  SORT.init();
+});
+
+</script>
+</body>
+</html>
